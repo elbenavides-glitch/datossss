@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pycca Analytics - Dashboard de 5 Visuales por Pantalla</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pycca: {
+                            pink: '#E4007B',
+                            blue: '#002F6C',
+                            dark: '#0F172A',
+                            light: '#F8FAFC',
+                            gray: '#64748B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-pycca-light text-slate-800 antialiased">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- BARRA LATERAL DE NAVEGACIÓN -->
+        <aside class="w-80 bg-pycca-blue text-white flex flex-col justify-between shadow-2xl z-30 flex-shrink-0">
+            <div>
+                <!-- Logo & Marca -->
+                <div class="p-6 border-b border-blue-900 flex items-center gap-3">
+                    <div class="h-10 w-10 bg-pycca-pink rounded-lg flex items-center justify-center font-extrabold text-xl shadow-lg">P</div>
+                    <div>
+                        <h1 class="font-extrabold text-lg tracking-wider">PYCCA</h1>
+                        <p class="text-[10px] text-pink-300 font-medium tracking-widest uppercase">Analytics Platform</p>
+                    </div>
+                </div>
+
+                <!-- Selector de Modo de Aplicación -->
+                <div class="p-4 border-b border-blue-950 bg-blue-950/40">
+                    <span class="text-xs text-slate-400 block mb-2 font-semibold uppercase tracking-wider">Modo de Visualización</span>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-900/50 p-1 rounded-lg">
+                        <button onclick="switchMode('dashboard')" id="btn-mode-dash" class="py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 bg-pycca-pink text-white flex items-center justify-center gap-2">
+                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+                        </button>
+                        <button onclick="switchMode('presentation')" id="btn-mode-pres" class="py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-2">
+                            <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Presentación
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menú de Selección Dinámica -->
+                <div class="p-4">
+                    <!-- Menú de los 5 Dashboards -->
+                    <div id="nav-dashboards" class="space-y-1">
+                        <span class="text-xs text-slate-400 block mb-2 font-semibold uppercase tracking-wider">Estructura Minto (5 Niveles)</span>
+                        
+                        <!-- Nivel 1 -->
+                        <div class="mb-2">
+                            <span class="text-[9px] text-pink-400 font-bold block px-2 mb-1 uppercase tracking-widest">1. Estratégico</span>
+                            <button onclick="selectView('dash1')" id="nav-dash1" class="w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all bg-white/10 text-white shadow-sm border-l-4 border-pycca-pink">
+                                <span class="flex items-center gap-2 text-left text-xs"><i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i> Corp. Desempeño</span>
+                                <span class="text-[9px] bg-slate-900/40 px-1.5 py-0.5 rounded text-pink-400 font-bold">5 Visuales</span>
+                            </button>
+                        </div>
+
+                        <!-- Nivel 2 -->
+                        <div class="mb-2">
+                            <span class="text-[9px] text-blue-300 font-bold block px-2 mb-1 uppercase tracking-widest">2. Táctico</span>
+                            <div class="space-y-1">
+                                <button onclick="selectView('dash2')" id="nav-dash2" class="w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-white/5 hover:text-white">
+                                    <span class="flex items-center gap-2 text-left text-xs"><i data-lucide="credit-card" class="w-3.5 h-3.5 text-blue-400"></i> Club Pycca & Canales</span>
+                                    <span class="text-[9px] bg-slate-900/40 px-1.5 py-0.5 rounded text-blue-300 font-bold">5 Visuales</span>
+                                </button>
+                                <button onclick="selectView('dash3')" id="nav-dash3" class="w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-white/5 hover:text-white">
+                                    <span class="flex items-center gap-2 text-left text-xs"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-emerald-400"></i> Campañas y ROI</span>
+                                    <span class="text-[9px] bg-slate-900/40 px-1.5 py-0.5 rounded text-emerald-300 font-bold">5 Visuales</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nivel 3 -->
+                        <div>
+                            <span class="text-[9px] text-slate-400 font-bold block px-2 mb-1 uppercase tracking-widest">3. Operativo</span>
+                            <div class="space-y-1">
+                                <button onclick="selectView('dash4')" id="nav-dash4" class="w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-white/5 hover:text-white">
+                                    <span class="flex items-center gap-2 text-left text-xs"><i data-lucide="package" class="w-3.5 h-3.5 text-purple-400"></i> Inventario y Stock</span>
+                                    <span class="text-[9px] bg-slate-900/40 px-1.5 py-0.5 rounded text-purple-300 font-bold">5 Visuales</span>
+                                </button>
+                                <button onclick="selectView('dash5')" id="nav-dash5" class="w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-white/5 hover:text-white">
+                                    <span class="flex items-center gap-2 text-left text-xs"><i data-lucide="store" class="w-3.5 h-3.5 text-indigo-400"></i> Sucursales y Cajas</span>
+                                    <span class="text-[9px] bg-slate-900/40 px-1.5 py-0.5 rounded text-indigo-300 font-bold">5 Visuales</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menú de la Presentación -->
+                    <div id="nav-presentation" class="space-y-1.5 hidden">
+                        <span class="text-xs text-slate-400 block mb-2 font-semibold uppercase tracking-wider">Temario de la Defensa</span>
+                        <button onclick="goToSlide(0)" id="slide-btn-0" class="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white/10 text-white border-l-4 border-pycca-pink">1. Introducción y Contexto</button>
+                        <button onclick="goToSlide(1)" id="slide-btn-1" class="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:bg-white/5 hover:text-white">2. Estructura de Minto Simplificada</button>
+                        <button onclick="goToSlide(2)" id="slide-btn-2" class="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:bg-white/5 hover:text-white">3. Menos es Más (5 Visuales)</button>
+                        <button onclick="goToSlide(3)" id="slide-btn-3" class="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:bg-white/5 hover:text-white">4. Ficha Técnica Completa</button>
+                        <button onclick="goToSlide(4)" id="slide-btn-4" class="w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:bg-white/5 hover:text-white">5. Conclusión de Negocio</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Académica Inferior -->
+            <div class="p-4 m-4 bg-slate-950/50 rounded-xl border border-blue-900">
+                <span class="text-[9px] text-pink-400 font-bold uppercase tracking-wider block mb-1">Taller de Integración Académica</span>
+                <p class="text-xs font-bold text-white mb-1">Storytelling & Minto</p>
+                <div class="space-y-0.5 text-[10px] text-slate-400">
+                    <p class="font-semibold text-emerald-400">• ¡Exactamente 5 Visuales p/Dashboard!</p>
+                    <p>• Visuales enumerados para defensa</p>
+                    <p>• Filtros dinámicos activos</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- SECCIÓN DE CONTENIDO PRINCIPAL -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+
+            <!-- ENCABEZADO SUPERIOR -->
+            <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between flex-shrink-0 z-20">
+                <div class="flex items-center gap-4">
+                    <span id="header-badge" class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-pycca-pink/10 text-pycca-pink rounded-full">Nivel Estratégico</span>
+                    <h2 id="header-title" class="text-base font-bold text-slate-800">Dashboard 1: Desempeño Corporativo y Negocio General</h2>
+                </div>
+
+                <!-- Filtros Interactivos -->
+                <div id="dashboard-filters" class="flex items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="filter" class="w-4 h-4 text-slate-400"></i>
+                        <span class="text-xs font-semibold text-slate-500">Filtros:</span>
+                    </div>
+                    
+                    <select id="filter-city" onchange="applyFilters()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 focus:outline-none focus:ring-2 focus:ring-pycca-pink">
+                        <option value="todos">Todo el Ecuador</option>
+                        <option value="guayaquil">Guayaquil</option>
+                        <option value="quito">Quito</option>
+                        <option value="cuenca">Cuenca</option>
+                        <option value="manta">Manta</option>
+                    </select>
+
+                    <button onclick="resetFilters()" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors" title="Restablecer filtros">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ESPACIO DE VISUALIZACIÓN DINÁMICO -->
+            <div class="flex-1 overflow-y-auto p-6 custom-scrollbar bg-slate-50" id="main-content-area">
+
+                <!-- CONTENEDOR DE MODOS -->
+                
+                <!-- ==================== MODO 1: DASHBOARDS (TODOS CON 5 VISUALES) ==================== -->
+                <div id="dashboards-container" class="space-y-6">
+
+                    <!-- TEXTO DE STORYTELLING PARA LA DEFENSA -->
+                    <div class="bg-gradient-to-r from-pycca-blue to-blue-900 rounded-xl p-5 text-white shadow-md relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 opacity-10">
+                            <i data-lucide="bar-chart-3" class="w-40 h-40"></i>
+                        </div>
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-[9px] font-bold uppercase tracking-widest text-pink-400 bg-white/10 px-2 py-0.5 rounded-full">Guión de Storytelling sugerido para el Estudiante</span>
+                                <h3 id="storytelling-focus-title" class="text-base font-extrabold mt-1">"En este primer Dashboard demostramos que el Crédito Club Pycca soporta la mayor parte de la facturación comercial..."</h3>
+                                <p id="storytelling-focus-desc" class="text-xs text-slate-300 mt-1 max-w-3xl">Estimado profesor, para esta pantalla estratégica hemos implementado exactamente 5 visualizaciones que nos permiten sustentar nuestra conclusión principal sin saturar el análisis cognitivo del comité ejecutivo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== DASHBOARD 1: ESTRATÉGICO (5 VISUALES) ==================== -->
+                    <div id="dash1-view" class="space-y-6">
+                        
+                        <!-- 2 KPIs Superiores (Visual 1 y 2) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- VISUAL 1 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative overflow-hidden">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 1 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-pink-50 text-pycca-pink rounded-lg"><i data-lucide="dollar-sign" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ventas Netas Totales (YTD)</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d1-vnetas">$4,250,000</h4>
+                                <p class="text-[11px] font-semibold text-emerald-600 mt-1">▲ +12.4% vs Año Anterior</p>
+                            </div>
+
+                            <!-- VISUAL 2 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative overflow-hidden">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 2 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-blue-50 text-pycca-blue rounded-lg"><i data-lucide="credit-card" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Penetración de Crédito Club Pycca</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d1-clubpycca">65.2%</h4>
+                                <p class="text-[11px] font-semibold text-pycca-pink mt-1">Supera la meta corporativa del 60.0%</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 2 Gráficos Centrales (Visual 3 y 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- VISUAL 3 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 3 (Líneas)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Evolución de Ventas por Canal</h5>
+                                    <p class="text-[11px] text-slate-400">Comparativa mensual de Tiendas Físicas vs Canales Digitales</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD1Ventas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- VISUAL 4 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 4 (Dona)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Distribución de Ingresos por Categoría</h5>
+                                    <p class="text-[11px] text-slate-400">Participación porcentual de las divisiones principales</p>
+                                </div>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="chartD1Categorias"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 1 Tabla de Detalle de Soporte (Visual 5) -->
+                        <!-- VISUAL 5 -->
+                        <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                            <span class="absolute top-2 right-2 bg-slate-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 5 (Tabla)</span>
+                            <div class="mb-3">
+                                <h5 class="text-sm font-bold text-slate-800">Facturación Regional de Sucursales Principales</h5>
+                                <p class="text-[11px] text-slate-400">Detalle ordenado para ver el soporte territorial de ventas</p>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase">
+                                            <th class="py-2.5">Región / Ciudad Principal</th>
+                                            <th class="py-2.5 text-right">Venta Acumulada</th>
+                                            <th class="py-2.5 text-right">Participación %</th>
+                                            <th class="py-2.5 text-right">Clientes Activos</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">Zona Costa (Guayaquil y Manta)</td>
+                                            <td class="py-2.5 text-right" id="d1-t1-v1">$2,590,000</td>
+                                            <td class="py-2.5 text-right text-pycca-pink font-bold">60.9%</td>
+                                            <td class="py-2.5 text-right">117.2K</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">Zona Sierra (Quito y Cuenca)</td>
+                                            <td class="py-2.5 text-right" id="d1-t1-v2">$1,660,000</td>
+                                            <td class="py-2.5 text-right text-pycca-blue font-bold">39.1%</td>
+                                            <td class="py-2.5 text-right">68.0K</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================== DASHBOARD 2: TÁCTICO - CANALES (5 VISUALES) ==================== -->
+                    <div id="dash2-view" class="space-y-6 hidden">
+                        
+                        <!-- 2 KPIs Superiores (Visual 1 y 2) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- VISUAL 1 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 1 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Monto Colocado de Crédito Directo</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d2-colocacion">$1.12M</h4>
+                                <p class="text-[11px] font-semibold text-emerald-500 mt-1">▲ +4.2% frente a la cuota mensual</p>
+                            </div>
+
+                            <!-- VISUAL 2 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 2 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="plus-circle" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nuevas Tarjetas Club Pycca Emitidas</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d2-tarjetas">12,450 plásticos</h4>
+                                <p class="text-[11px] font-semibold text-purple-600 mt-1">Meta mensual cumplida al 105%</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 2 Gráficos Centrales (Visual 3 y 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- VISUAL 3 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 3 (Barras)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Ventas en Canales Digitales por Categoría</h5>
+                                    <p class="text-[11px] text-slate-400">Comparativo E-Commerce Web vs Venta Asistida por WhatsApp</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD2Canales"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- VISUAL 4 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 4 (Torta)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Métodos de Pago Preferidos por el Cliente</h5>
+                                    <p class="text-[11px] text-slate-400">Demuestra el peso del Crédito Interno vs tarjetas aliadas</p>
+                                </div>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="chartD2Metodos"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 1 Tabla de Detalle (Visual 5) -->
+                        <!-- VISUAL 5 -->
+                        <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                            <span class="absolute top-2 right-2 bg-slate-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 5 (Tabla)</span>
+                            <div class="mb-3">
+                                <h5 class="text-sm font-bold text-slate-800">Desempeño Operativo del Financiamiento Interno</h5>
+                                <p class="text-[11px] text-slate-400">Detalle técnico por plazos preferidos de pago por los clientes</p>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase">
+                                            <th class="py-2.5">Plan de Pago Club Pycca</th>
+                                            <th class="py-2.5 text-right">N° Transacciones</th>
+                                            <th class="py-2.5 text-right">Volumen Financiero</th>
+                                            <th class="py-2.5 text-right">Tasa de Mora Promedio</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">3 Meses Sin Intereses (Ideal para Deco/Regalos)</td>
+                                            <td class="py-2.5 text-right">45,120</td>
+                                            <td class="py-2.5 text-right font-bold text-pycca-blue">$1.35M</td>
+                                            <td class="py-2.5 text-right text-emerald-600 font-semibold">1.10%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">Crédito Diferido (Hasta 24 meses en Electro)</td>
+                                            <td class="py-2.5 text-right">32,840</td>
+                                            <td class="py-2.5 text-right font-bold text-pycca-pink">$2.46M</td>
+                                            <td class="py-2.5 text-right text-amber-500 font-semibold">2.41%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================== DASHBOARD 3: TÁCTICO - CAMPANAS (5 VISUALES) ==================== -->
+                    <div id="dash3-view" class="space-y-6 hidden">
+                        
+                        <!-- 2 KPIs Superiores (Visual 1 y 2) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- VISUAL 1 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 1 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-pink-50 text-pycca-pink rounded-lg"><i data-lucide="percent" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">ROI Promedio de Campañas Activas</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800">4.8x Retorno</h4>
+                                <p class="text-[11px] font-semibold text-emerald-600 mt-1">Por cada $1 invertido se generaron $4.80 en caja</p>
+                            </div>
+
+                            <!-- VISUAL 2 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 2 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-blue-50 text-pycca-blue rounded-lg"><i data-lucide="badge-percent" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Margen de Ganancia Comercial</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800">42.8% Neto</h4>
+                                <p class="text-[11px] font-semibold text-pycca-blue mt-1">Cumple con la directriz de rentabilidad anual</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 2 Gráficos Centrales (Visual 3 y 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- VISUAL 3 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 3 (Barras)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Subcategorías Líderes en Hogar y Deco</h5>
+                                    <p class="text-[11px] text-slate-400">Permite ver los productos de mayor rotación comercial</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD3Subcategorias"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- VISUAL 4 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 4 (Radar)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Embudo de Conversión de Campaña Digital</h5>
+                                    <p class="text-[11px] text-slate-400">Eficiencia en la retención del cliente en el embudo</p>
+                                </div>
+                                <div class="h-64 flex items-center justify-center">
+                                    <canvas id="chartD3Campanas"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 1 Tabla de Detalle (Visual 5) -->
+                        <!-- VISUAL 5 -->
+                        <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                            <span class="absolute top-2 right-2 bg-slate-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 5 (Tabla)</span>
+                            <div class="mb-3">
+                                <h5 class="text-sm font-bold text-slate-800">Monitoreo de Campañas Estacionales Recientes</h5>
+                                <p class="text-[11px] text-slate-400">Análisis comparativo de presupuesto invertido versus ingresos reales</p>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase">
+                                            <th class="py-2.5">Nombre de la Campaña</th>
+                                            <th class="py-2.5">Canal de Difusión Principal</th>
+                                            <th class="py-2.5 text-right">Inversión</th>
+                                            <th class="py-2.5 text-right">Facturación Generada</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">Renueva Tu Hogar (Marzo)</td>
+                                            <td class="py-2.5">Redes Sociales & Mailing</td>
+                                            <td class="py-2.5 text-right">$45,000</td>
+                                            <td class="py-2.5 text-right text-emerald-600 font-bold">$215,000</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">Día de la Madre Pycca (Mayo)</td>
+                                            <td class="py-2.5">Catálogo Digital + WhatsApp</td>
+                                            <td class="py-2.5 text-right">$80,000</td>
+                                            <td class="py-2.5 text-right text-emerald-600 font-bold">$410,000</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================== DASHBOARD 4: OPERATIVO - LOGÍSTICA (5 VISUALES) ==================== -->
+                    <div id="dash4-view" class="space-y-6 hidden">
+                        
+                        <!-- 2 KPIs Superiores (Visual 1 y 2) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- VISUAL 1 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 1 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-pink-50 text-pycca-pink rounded-lg"><i data-lucide="package" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valor de Mercancía en Inventario</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d4-valinventario">$3,120,500</h4>
+                                <p class="text-[11px] font-semibold text-slate-400 mt-1">Último corte de auditoría física: Mayo 2026</p>
+                            </div>
+
+                            <!-- VISUAL 2 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 2 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-blue-50 text-pycca-blue rounded-lg"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Índice de Rotación Anual</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d4-rotacion">6.5 Veces/Año</h4>
+                                <p class="text-[11px] font-semibold text-emerald-600 mt-1">Cumple con la meta operativa de rotación rápida</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 2 Gráficos Centrales (Visual 3 y 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- VISUAL 3 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 3 (Barras)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Ocupación Física de Centros de Distribución (CD)</h5>
+                                    <p class="text-[11px] text-slate-400">Porcentaje de uso actual vs límite operativo recomendado</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD4Ocupacion"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- VISUAL 4 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 4 (Líneas)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Días de Cobertura de Stock Promedio</h5>
+                                    <p class="text-[11px] text-slate-400">Días de stock remanente para cubrir la venta estacional</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD4Cobertura"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 1 Tabla de Detalle (Visual 5) -->
+                        <!-- VISUAL 5 -->
+                        <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                            <span class="absolute top-2 right-2 bg-slate-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 5 (Tabla / Alertas)</span>
+                            <div class="mb-3">
+                                <h5 class="text-sm font-bold text-slate-800 text-red-600">Alerta Roja: Principales Quiebres de Stock (Stockout)</h5>
+                                <p class="text-[11px] text-slate-400">Productos críticos con existencias agotadas en bodegas</p>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase">
+                                            <th class="py-2.5">SKU del Producto</th>
+                                            <th class="py-2.5">Descripción de Mercancía</th>
+                                            <th class="py-2.5 text-right">Existencia Actual</th>
+                                            <th class="py-2.5 text-right">Días Reabasto Estimados</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-pycca-pink">SKU-4412</td>
+                                            <td class="py-2.5">Juego de Comedor Modular París</td>
+                                            <td class="py-2.5 text-right text-red-500 font-bold">2 unidades</td>
+                                            <td class="py-2.5 text-right">15 días</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">SKU-9910</td>
+                                            <td class="py-2.5">Piscina Inflable Infantil Pycca Kids</td>
+                                            <td class="py-2.5 text-right text-red-500 font-bold">0 unidades</td>
+                                            <td class="py-2.5 text-right">25 días</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================== DASHBOARD 5: OPERATIVO - TIENDAS (5 VISUALES) ==================== -->
+                    <div id="dash5-view" class="space-y-6 hidden">
+                        
+                        <!-- 2 KPIs Superiores (Visual 1 y 2) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            
+                            <!-- VISUAL 1 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 1 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-pink-50 text-pycca-pink rounded-lg"><i data-lucide="store" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sucursal de Mayor Venta Diaria</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d5-sucursal">Mall del Sol (Guayaquil)</h4>
+                                <p class="text-[11px] font-semibold text-emerald-600 mt-1">Facturación Diaria Promedio: $18,400</p>
+                            </div>
+
+                            <!-- VISUAL 2 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-pink text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 2 (KPI)</span>
+                                <div class="flex items-center gap-3 text-slate-400 mb-2">
+                                    <div class="p-2 bg-blue-50 text-pycca-blue rounded-lg"><i data-lucide="timer" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tiempo Promedio de Facturación</span>
+                                </div>
+                                <h4 class="text-3xl font-black text-slate-800" id="d5-tiempo">3.2 minutos</h4>
+                                <p class="text-[11px] font-semibold text-blue-600 mt-1">Meta del área: Menos de 4.0 minutos</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 2 Gráficos Centrales (Visual 3 y 4) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- VISUAL 3 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 3 (Barras)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Facturación Diaria por Sucursal Principal</h5>
+                                    <p class="text-[11px] text-slate-400">Comparativa directa de ingresos en las tiendas más relevantes del país</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD5Sucursales"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- VISUAL 4 -->
+                            <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                                <span class="absolute top-2 right-2 bg-pycca-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 4 (Líneas)</span>
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-bold text-slate-800">Tráfico Horario en Línea de Cajas</h5>
+                                    <p class="text-[11px] text-slate-400">Flujo de clientes por hora en cajas tradicionales vs cajas de auto-servicio</p>
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="chartD5Horarios"></canvas>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 1 Tabla de Detalle (Visual 5) -->
+                        <!-- VISUAL 5 -->
+                        <div class="bg-white p-5 rounded-xl border-2 border-slate-200 shadow-sm relative">
+                            <span class="absolute top-2 right-2 bg-slate-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Visual 5 (Tabla)</span>
+                            <div class="mb-3">
+                                <h5 class="text-sm font-bold text-slate-800">Monitoreo del Nivel de Satisfacción (CSAT) de Tiendas</h5>
+                                <p class="text-[11px] text-slate-400">Porcentaje de satisfacción recolectado mediante pantallas de feedback en salida</p>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase">
+                                            <th class="py-2.5">Tienda Física</th>
+                                            <th class="py-2.5 text-right">Cajas Abiertas</th>
+                                            <th class="py-2.5 text-right">CSAT Obtenido %</th>
+                                            <th class="py-2.5 text-right">Estado Operativo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">CC San Marino Shopping (Guayaquil)</td>
+                                            <td class="py-2.5 text-right">8 de 8</td>
+                                            <td class="py-2.5 text-right text-emerald-600 font-bold">95.0%</td>
+                                            <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">ÓPTIMO</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2.5 font-bold text-slate-800">CC Mall del Río (Cuenca)</td>
+                                            <td class="py-2.5 text-right">3 de 4</td>
+                                            <td class="py-2.5 text-right text-amber-500 font-bold">84.0%</td>
+                                            <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold">REVISIÓN</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ==================== MODO 2: SLIDES DE PRESENTACIÓN ==================== -->
+                <div id="presentation-container" class="hidden max-w-5xl mx-auto py-4">
+                    
+                    <!-- DIAPOSITIVA ACTIVA -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden min-h-[550px] flex flex-col justify-between p-10 relative">
+                        
+                        <!-- Decoración -->
+                        <div class="absolute right-0 top-0 w-96 h-96 bg-gradient-to-br from-pycca-pink/5 to-pycca-blue/5 rounded-full filter blur-3xl z-0 pointer-events-none"></div>
+
+                        <!-- Cabecera Slide -->
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-4 z-10 relative">
+                            <div class="flex items-center gap-3">
+                                <div class="h-8 w-8 bg-pycca-pink rounded-lg flex items-center justify-center font-bold text-white text-sm">P</div>
+                                <span class="text-xs font-black tracking-widest text-pycca-blue uppercase">Fusión Metodológica: Minto + Storytelling con Datos</span>
+                            </div>
+                            <span id="slide-number" class="text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">Slide 1 de 5</span>
+                        </div>
+
+                        <!-- Contenido Central Dinámico del Slide -->
+                        <div id="slide-content-placeholder" class="my-8 z-10 relative flex-1 flex flex-col justify-center">
+                            <!-- Inyectado por Javascript -->
+                        </div>
+
+                        <!-- Pie de Navegación de Slide -->
+                        <div class="flex items-center justify-between border-t border-slate-100 pt-6 z-10 relative">
+                            <span class="text-[11px] text-slate-400 font-semibold">Taller Académico • Caso de Éxito: Almacenes Pycca S.A.</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="prevSlide()" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="nextSlide()" class="py-2 px-4 bg-pycca-blue hover:bg-pycca-blue/90 text-white font-bold text-xs rounded-lg flex items-center gap-2 transition-colors">
+                                    Siguiente <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PIE DE PÁGINA CORPORATIVO -->
+            <footer class="h-10 bg-white border-t border-slate-200 px-6 flex items-center justify-between text-[11px] text-slate-400 flex-shrink-0 z-20">
+                <span>© 2026 Almacenes PYCCA S.A. • Trabajo Académico de Integración</span>
+                <span class="font-semibold text-pycca-blue">Estructurado en base a las metodologías de Cole Nussbaumer & Barbara Minto</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT: LOGICA DE NAVEGACION, DATOS DINAMICOS Y GRAFICOS -->
+    <script>
+        // VARIABLES GLOBALES Y ESTADO DE LA APP
+        let activeMode = 'dashboard'; 
+        let activeView = 'dash1'; 
+        let activeSlide = 0; 
+
+        // Instancias para actualización dinámica de los gráficos de Chart.js
+        let charts = {};
+
+        // Datos simulados por Ciudad (Ecuador)
+        const pyccaBaseData = {
+            todos: {
+                ventas: "$4,250,000", club: "65.2%", colocacion: "$1.12M", tarjetas: "12,450 plásticos", inventario: "$3,120,500", rotacion: "6.5 Veces/Año", sub_ventas: [1150000, 840000, 560000, 310000]
+            },
+            guayaquil: {
+                ventas: "$2,450,000", club: "68.4%", colocacion: "$710,000", tarjetas: "7,800 plásticos", inventario: "$1,850,000", rotacion: "7.1 Veces/Año", sub_ventas: [750000, 420000, 310000, 180000]
+            },
+            quito: {
+                ventas: "$1,280,000", club: "62.1%", colocacion: "$320,000", tarjetas: "3,500 plásticos", inventario: "$950,000", rotacion: "5.8 Veces/Año", sub_ventas: [310000, 290000, 180000, 95000]
+            },
+            cuenca: {
+                ventas: "$380,000", club: "58.2%", colocacion: "$65,000", tarjetas: "850 plásticos", inventario: "$210,000", rotacion: "5.2 Veces/Año", sub_ventas: [65000, 95000, 55000, 25000]
+            },
+            manta: {
+                ventas: "$140,000", club: "59.0%", colocacion: "$25,000", tarjetas: "300 plásticos", inventario: "$110,500", rotacion: "5.5 Veces/Año", sub_ventas: [25000, 35000, 15000, 10000]
+            }
+        };
+
+        // Estructura limpia de Diapositivas explicativas (5 Slides)
+        const presentationSlides = [
+            {
+                title: "Introducción al Negocio y Enfoque del Taller",
+                subtitle: "Caso Práctico de Almacenes Pycca S.A. Ecuador",
+                html: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4">
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>Almacenes Pycca S.A.</strong> es una de las mayores empresas comerciales ecuatorianas especializadas en hogar, electrodomésticos y decoración.
+                            </p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                El corazón financiero de su estrategia radica en la penetración de su crédito directo, el <strong>Club Pycca</strong>. Su gerencia necesita visualizaciones sumamente sencillas pero potentes para guiar la toma de decisiones.
+                            </p>
+                            <div class="bg-pycca-pink/5 border-l-4 border-pycca-pink p-4 rounded-r-xl">
+                                <span class="text-xs font-extrabold text-pycca-pink block">NUEVA ESTRUCTURA OPTIMIZADA (5 VISUALES)</span>
+                                <p class="text-xs text-slate-700 leading-relaxed mt-1">
+                                    Para evitar la saturación visual típica de los reportes convencionales, reestructuramos los dashboards para que contengan <strong>exactamente 5 elementos visuales por pantalla</strong>. Esto hace que la defensa sea contable y didáctica.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-center">
+                            <div class="text-5xl font-black text-pycca-blue mb-2">5 x 5</div>
+                            <h4 class="font-bold text-slate-800 text-sm">Metodología de Visualización</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">5 Pantallas Temáticas × 5 Visuales Numerados por Pantalla</p>
+                            <div class="mt-4 grid grid-cols-3 gap-2 text-[10px] font-bold text-slate-500">
+                                <div class="bg-white p-2 border border-slate-200 rounded">1. Estratégico</div>
+                                <div class="bg-white p-2 border border-slate-200 rounded">2. Tácticos</div>
+                                <div class="bg-white p-2 border border-slate-200 rounded">2. Operativos</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Estructura de Barbara Minto Simplificada",
+                subtitle: "De la Cúspide de Decisiones al Piso Operativo",
+                html: `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="text-[9px] font-bold text-pink-600 bg-pink-100 px-2.5 py-1 rounded-full uppercase">1. Estratégico</span>
+                            <h4 class="font-bold text-pycca-blue text-xs mt-3">La Cúspide: Dashboard 1</h4>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">Presenta la respuesta clave que los directivos necesitan: ¿Cuánto vendimos (YTD) y cuánto es gracias a Club Pycca? Soportado por la distribución general de ingresos.</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="text-[9px] font-bold text-blue-600 bg-blue-100 px-2.5 py-1 rounded-full uppercase">2. Táctico</span>
+                            <h4 class="font-bold text-pycca-blue text-xs mt-3">El Soporte: Dashboards 2 y 3</h4>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">Explica la causalidad. ¿Qué canales están vendiendo más? ¿Cómo rinde el crédito? ¿Cuáles campañas de marketing obtienen mayor ROI comercial?</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="text-[9px] font-bold text-purple-600 bg-purple-100 px-2.5 py-1 rounded-full uppercase">3. Operativo</span>
+                            <h4 class="font-bold text-pycca-blue text-xs mt-3">La Operación: Dashboards 4 y 5</h4>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">El latido diario. Se enfoca en quiebres de stock en bodegas físicas, tiempos de espera promedio en cajas y satisfacción rápida (CSAT) del cliente.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Menos es Más: El Foco Atencional del Storytelling",
+                subtitle: "Evitando el Ruido Visual según Cole Nussbaumer Knaflic",
+                html: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4">
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                En el libro <em>Storytelling con Datos</em> se enseña que para dirigir con éxito la atención del receptor, debemos eliminar cualquier distracción que no aporte valor directo a la historia.
+                            </p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>La regla de 5 visuales por pantalla:</strong> Al limitar cada sección a exactamente 5 tarjetas u objetos gráficos bien definidos y numerados, el cerebro no tiene que trabajar de más buscando dónde fijar la vista.
+                            </p>
+                        </div>
+                        <div class="bg-pycca-blue text-white p-6 rounded-2xl relative overflow-hidden">
+                            <span class="text-[9px] font-extrabold text-pink-400 block uppercase">Clave Visual de Color</span>
+                            <p class="text-xs mt-2 leading-relaxed">
+                                Usamos intencionalmente el fucsia corporativo <strong class="text-pink-300">#E4007B</strong> para destacar los indicadores clave y las alertas de quiebre de stock, guiando al espectador directamente hacia las áreas de acción.
+                            </p>
+                            <div class="mt-4 flex gap-2">
+                                <div class="w-8 h-8 rounded bg-pycca-pink flex items-center justify-center font-bold text-xs">Foco</div>
+                                <div class="w-8 h-8 rounded bg-pycca-blue border border-slate-700 flex items-center justify-center font-bold text-xs">Fondo</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Ficha Técnica de Cumplimiento de Contaje",
+                subtitle: "Verificación de la Distribución de los 5 Visuales por Pantalla",
+                html: `
+                    <div class="overflow-x-auto bg-slate-50 rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-pycca-blue text-white uppercase text-[9px] tracking-wider">
+                                    <th class="p-3">Reporte Analítico</th>
+                                    <th class="p-3">Nivel Metodológico</th>
+                                    <th class="p-3">Métrica 1 y 2 (KPIs)</th>
+                                    <th class="p-3">Métrica 3 y 4 (Gráficos)</th>
+                                    <th class="p-3">Métrica 5 (Soporte)</th>
+                                    <th class="p-3 text-center">Total Visuales</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-600">
+                                <tr>
+                                    <td class="p-3 font-bold text-slate-800">1. Desempeño Corporativo</td>
+                                    <td class="p-3 font-semibold text-pink-600">Estratégico</td>
+                                    <td class="p-3">Ventas Netas & % Club Pycca</td>
+                                    <td class="p-3">Línea de Canales & Mix por División</td>
+                                    <td class="p-3">Tabla Regional de Ventas</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600">5 Visuales</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-slate-800">2. Canales & Crédito</td>
+                                    <td class="p-3 font-semibold text-blue-600">Táctico</td>
+                                    <td class="p-3">Monto Colocado & Plásticos</td>
+                                    <td class="p-3">Barras Canales & Torta Métodos de Pago</td>
+                                    <td class="p-3">Tabla Desempeño Financiero</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600">5 Visuales</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-slate-800">3. Campañas & ROI</td>
+                                    <td class="p-3 font-semibold text-blue-600">Táctico</td>
+                                    <td class="p-3">ROI Campañas & Margen Comercial</td>
+                                    <td class="p-3">Subcategorías Hogar & Radar Conversión</td>
+                                    <td class="p-3">Tabla Inversión Estacional</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600">5 Visuales</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-slate-800">4. Inventario & Logística</td>
+                                    <td class="p-3 font-semibold text-purple-600">Operativo</td>
+                                    <td class="p-3">Valor Inventario & Rotación Anual</td>
+                                    <td class="p-3">Ocupación CD & Cobertura en Días</td>
+                                    <td class="p-3">Tabla de Stockout en Bodegas</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600">5 Visuales</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-slate-800">5. Sucursales & Cajas</td>
+                                    <td class="p-3 font-semibold text-purple-600">Operativo</td>
+                                    <td class="p-3">Sucursal Líder & Tiempo Facturación</td>
+                                    <td class="p-3">Barras Sucursales & Líneas de Tráfico</td>
+                                    <td class="p-3">Tabla de Satisfacción (CSAT)</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600">5 Visuales</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                title: "Conclusiones y Recomendaciones Académicas",
+                subtitle: "El Valor de la Claridad Ejecutiva en Almacenes Pycca",
+                html: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-pink-100 text-pycca-pink rounded-lg"><i data-lucide="check-circle" class="w-4 h-4"></i></div>
+                                <div>
+                                    <h5 class="font-extrabold text-slate-800 text-xs">Defensa Exitosa y Directa</h5>
+                                    <p class="text-xs text-slate-500 leading-normal">Utilizar exactamente 5 visualizaciones ordenadas jerárquicamente elimina titubeos y demuestra profesionalismo y diseño estructurado.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="p-2 bg-blue-100 text-pycca-blue rounded-lg"><i data-lucide="zap" class="w-4 h-4"></i></div>
+                                <div>
+                                    <h5 class="font-extrabold text-slate-800 text-xs">Acción de Negocio Inmediata</h5>
+                                    <p class="text-xs text-slate-500 leading-normal">Los tomadores de decisiones de Almacenes Pycca pueden definir tácticas en menos de un minuto al leer las métricas de alta prioridad sin adornos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 text-white p-6 rounded-2xl">
+                            <span class="text-[9px] font-bold text-pink-400 uppercase tracking-widest block mb-1">Cierre de Storytelling</span>
+                            <h4 class="font-bold text-sm leading-relaxed mt-2">"La simplicidad es la máxima sofisticación en el análisis de datos."</h4>
+                            <p class="text-[11px] text-slate-400 mt-2">Barbara Minto diseñó el principio piramidal para ahorrar tiempo valioso a los gerentes corporativos; estos dashboards demuestran que es posible resumir Pycca en solo 5 pasos lógicos por pantalla.</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // CONTROL DE MODOS PRINCIPALES
+        function switchMode(mode) {
+            activeMode = mode;
+            const btnDash = document.getElementById('btn-mode-dash');
+            const btnPres = document.getElementById('btn-mode-pres');
+            const navDashboards = document.getElementById('nav-dashboards');
+            const navPresentation = document.getElementById('nav-presentation');
+            const dashboardFilters = document.getElementById('dashboard-filters');
+
+            const dashContainer = document.getElementById('dashboards-container');
+            const presContainer = document.getElementById('presentation-container');
+
+            if (mode === 'dashboard') {
+                btnDash.className = "py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 bg-pycca-pink text-white flex items-center justify-center gap-2";
+                btnPres.className = "py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-2";
+                
+                navDashboards.classList.remove('hidden');
+                navPresentation.classList.add('hidden');
+                dashboardFilters.classList.remove('invisible');
+
+                dashContainer.classList.remove('hidden');
+                presContainer.classList.add('hidden');
+                
+                selectView(activeView);
+            } else {
+                btnDash.className = "py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 text-slate-400 hover:text-white flex items-center justify-center gap-2";
+                btnPres.className = "py-2 px-3 text-xs font-semibold rounded-md transition-all duration-200 bg-pycca-pink text-white flex items-center justify-center gap-2";
+                
+                navDashboards.classList.add('hidden');
+                navPresentation.classList.remove('hidden');
+                dashboardFilters.classList.add('invisible');
+
+                dashContainer.classList.add('hidden');
+                presContainer.classList.remove('hidden');
+
+                goToSlide(activeSlide);
+            }
+            lucide.createIcons();
+        }
+
+        // SELECCIÓN DE PANTALLA DE DASHBOARD (1 A 5)
+        function selectView(viewId) {
+            activeView = viewId;
+            
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`dash${i}-view`).classList.add('hidden');
+                document.getElementById(`nav-dash${i}`).className = "w-full flex items-center justify-between py-2 px-3 rounded-lg text-sm font-medium transition-all text-slate-300 hover:bg-white/5 hover:text-white";
+            }
+
+            document.getElementById(`${viewId}-view`).classList.remove('hidden');
+            
+            const selectedBtn = document.getElementById(`nav-${viewId}`);
+            selectedBtn.className = "w-full flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-medium transition-all bg-white/10 text-white shadow-sm border-l-4 border-pycca-pink";
+
+            // Modificaciones dinámicas de los textos superiores de Storytelling
+            const headerTitle = document.getElementById('header-title');
+            const headerBadge = document.getElementById('header-badge');
+            const storyTitle = document.getElementById('storytelling-focus-title');
+            const storyDesc = document.getElementById('storytelling-focus-desc');
+
+            if (viewId === 'dash1') {
+                headerTitle.innerText = "Dashboard 1: Desempeño Corporativo y Negocio General";
+                headerBadge.innerText = "Nivel Estratégico";
+                headerBadge.className = "px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-pycca-pink/10 text-pycca-pink rounded-full";
+                storyTitle.innerText = "El 65.2% de los ingresos de Pycca S.A. son impulsados por Crédito Interno";
+                storyDesc.innerText = "Estimado profesor, este Dashboard 1 tiene exactamente 5 visuales para su contaje. Enfoque su mirada en el Visual 1 (Ventas Netas Globales YTD) y observe cómo se cruza estructuralmente con la penetración del crédito directo (Visual 2).";
+            } else if (viewId === 'dash2') {
+                headerTitle.innerText = "Dashboard 2: Canales Digitales y Crédito Club Pycca";
+                headerBadge.innerText = "Nivel Táctico";
+                headerBadge.className = "px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-blue-100 text-blue-600 rounded-full";
+                storyTitle.innerText = "E-Commerce de Pycca.com lidera la captación de nuevos clientes";
+                storyDesc.innerText = "En este Dashboard 2 táctico, el Visual 3 demuestra la facturación de categorías puramente digitales, donde Hogar y Electro representan los motores de compra del cliente recurrente ecuatoriano.";
+            } else if (viewId === 'dash3') {
+                headerTitle.innerText = "Dashboard 3: Categorías de Producto y ROI de Campañas";
+                headerBadge.innerText = "Nivel Táctico";
+                headerBadge.className = "px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-blue-100 text-blue-600 rounded-full";
+                storyTitle.innerText = "La campaña 'Renueva tu Hogar' de marzo de 2026 superó las expectativas de venta";
+                storyDesc.innerText = "Análisis táctico mediante exactamente 5 visualizaciones numeradas del retorno financiero (Visual 1 y 2) y el embudo de clicks en plataformas de pauta digital (Visual 4).";
+            } else if (viewId === 'dash4') {
+                headerTitle.innerText = "Dashboard 4: Control de Inventario y Rotación";
+                headerBadge.innerText = "Nivel Operativo";
+                headerBadge.className = "px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-purple-100 text-purple-600 rounded-full";
+                storyTitle.innerText = "Alerta operativa de Stockout detectada en categorías críticas";
+                storyDesc.innerText = "Presentación de la situación de almacenamiento en nuestros CDs (Visual 3) y la proyección de cobertura en días de stock (Visual 4) para evitar la falta de inventario físico en tiendas principales.";
+            } else if (viewId === 'dash5') {
+                headerTitle.innerText = "Dashboard 5: Rendimiento de Sucursales y Filas de Cajas";
+                headerBadge.innerText = "Nivel Operativo";
+                headerBadge.className = "px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest bg-purple-100 text-purple-600 rounded-full";
+                storyTitle.innerText = "CC San Marino (Guayaquil) lidera la afluencia transaccional del país";
+                storyDesc.innerText = "Análisis del pulso operativo en piso de venta (Visual 3 y 4). El Visual 5 permite contrastar si el tiempo medio de atención física repercute negativamente en la calificación de experiencia de servicio.";
+            }
+
+            initChartsForView(viewId);
+            lucide.createIcons();
+        }
+
+        // CONTROL DE LAS DIAPOSITIVAS (SLIDES)
+        function goToSlide(slideIndex) {
+            activeSlide = slideIndex;
+            const slide = presentationSlides[slideIndex];
+            const placeholder = document.getElementById('slide-content-placeholder');
+            const slideNum = document.getElementById('slide-number');
+
+            slideNum.innerText = `Diapositiva ${slideIndex + 1} de ${presentationSlides.length}`;
+
+            placeholder.innerHTML = `
+                <div class="space-y-1 mb-4">
+                    <span class="text-xs font-bold text-pycca-pink uppercase tracking-wider">Concepto Clave ${slideIndex + 1}</span>
+                    <h3 class="text-xl font-black text-slate-800 leading-tight">${slide.title}</h3>
+                    <p class="text-xs font-semibold text-slate-400">${slide.subtitle}</p>
+                </div>
+                <div class="mt-4 border-t border-slate-100 pt-4">
+                    ${slide.html}
+                </div>
+            `;
+
+            for (let i = 0; i < presentationSlides.length; i++) {
+                const btn = document.getElementById(`slide-btn-${i}`);
+                if (btn) {
+                    if (i === slideIndex) {
+                        btn.className = "w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-white/10 text-white border-l-4 border-pycca-pink";
+                    } else {
+                        btn.className = "w-full text-left py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:bg-white/5 hover:text-white";
+                    }
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function nextSlide() {
+            if (activeSlide < presentationSlides.length - 1) {
+                goToSlide(activeSlide + 1);
+            } else {
+                switchMode('dashboard');
+            }
+        }
+
+        function prevSlide() {
+            if (activeSlide > 0) {
+                goToSlide(activeSlide - 1);
+            }
+        }
+
+        // FILTROS DINÁMICOS
+        function applyFilters() {
+            const city = document.getElementById('filter-city').value;
+            const selectedDataset = pyccaBaseData[city] || pyccaBaseData.todos;
+
+            if (activeView === 'dash1') {
+                document.getElementById('d1-vnetas').innerText = selectedDataset.ventas;
+                document.getElementById('d1-clubpycca').innerText = selectedDataset.club;
+                
+                // Actualización de los datos numéricos en la tabla de soporte (Visual 5) para que sea interactivo
+                if (city === 'guayaquil' || city === 'manta') {
+                    document.getElementById('d1-t1-v1').innerText = selectedDataset.ventas;
+                    document.getElementById('d1-t1-v2').innerText = "$0 (Filtro Activo)";
+                } else if (city === 'quito' || city === 'cuenca') {
+                    document.getElementById('d1-t1-v1').innerText = "$0 (Filtro Activo)";
+                    document.getElementById('d1-t1-v2').innerText = selectedDataset.ventas;
+                } else {
+                    document.getElementById('d1-t1-v1').innerText = "$2,590,000";
+                    document.getElementById('d1-t1-v2').innerText = "$1,660,000";
+                }
+
+                if (charts.d1Ventas) {
+                    const multi = city === 'guayaquil' ? 0.6 : city === 'quito' ? 0.3 : city === 'cuenca' ? 0.1 : city === 'manta' ? 0.05 : 1;
+                    charts.d1Ventas.data.datasets[0].data = [350000 * multi, 410000 * multi, 480000 * multi, 520000 * multi, 610000 * multi, 690000 * multi];
+                    charts.d1Ventas.data.datasets[1].data = [120000 * multi, 150000 * multi, 180000 * multi, 210000 * multi, 250000 * multi, 310000 * multi];
+                    charts.d1Ventas.update();
+                }
+                if (charts.d1Categorias) {
+                    charts.d1Categorias.data.datasets[0].data = selectedDataset.sub_ventas;
+                    charts.d1Categorias.update();
+                }
+            } else if (activeView === 'dash2') {
+                document.getElementById('d2-colocacion').innerText = selectedDataset.colocacion;
+                document.getElementById('d2-tarjetas').innerText = selectedDataset.tarjetas;
+            } else if (activeView === 'dash4') {
+                document.getElementById('d4-valinventario').innerText = selectedDataset.inventario;
+                document.getElementById('d4-rotacion').innerText = selectedDataset.rotacion;
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-city').value = 'todos';
+            applyFilters();
+        }
+
+        // LIMPIEZA DE MEMORIA DE GRÁFICOS
+        function destroyChart(chartKey) {
+            if (charts[chartKey]) {
+                charts[chartKey].destroy();
+                delete charts[chartKey];
+            }
+        }
+
+        // INICIALIZACIÓN DE GRÁFICOS SEGÚN DASHBOARD ACTIVO
+        function initChartsForView(viewId) {
+            Object.keys(charts).forEach(key => destroyChart(key));
+
+            const city = document.getElementById('filter-city').value;
+            const dataset = pyccaBaseData[city] || pyccaBaseData.todos;
+
+            if (viewId === 'dash1') {
+                // Visual 3 (Líneas)
+                const ctx1 = document.getElementById('chartD1Ventas').getContext('2d');
+                charts.d1Ventas = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                        datasets: [
+                            {
+                                label: 'Tiendas Físicas',
+                                data: [350000, 410000, 480000, 520000, 610000, 690000],
+                                borderColor: '#002F6C',
+                                backgroundColor: 'rgba(0, 47, 108, 0.03)',
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'Canales Digitales',
+                                data: [120000, 150000, 180000, 210000, 250000, 310000],
+                                borderColor: '#E4007B',
+                                backgroundColor: 'rgba(228, 0, 123, 0.03)',
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+                        scales: { y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 } } } }
+                    }
+                });
+
+                // Visual 4 (Dona)
+                const ctx2 = document.getElementById('chartD1Categorias').getContext('2d');
+                charts.d1Categorias = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Hogar & Deco', 'Electrohogar', 'Juguetes', 'Tecnología'],
+                        datasets: [{
+                            data: dataset.sub_ventas,
+                            backgroundColor: ['#E4007B', '#002F6C', '#8B5CF6', '#F59E0B'],
+                            borderWidth: 2,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9 } } } }
+                    }
+                });
+            } 
+            else if (viewId === 'dash2') {
+                // Visual 3 (Barras)
+                const ctx = document.getElementById('chartD2Canales').getContext('2d');
+                charts.d2Canales = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Hogar', 'Electro', 'Juguetes', 'Tecno'],
+                        datasets: [
+                            {
+                                label: 'E-Commerce',
+                                data: [220000, 310000, 140000, 95000],
+                                backgroundColor: '#E4007B',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'WhatsApp',
+                                data: [110000, 95000, 65000, 30000],
+                                backgroundColor: '#002F6C',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 9 } } }, x: { grid: { display: false }, ticks: { font: { size: 9 } } } }
+                    }
+                });
+
+                // Visual 4 (Torta)
+                const ctxPie = document.getElementById('chartD2Metodos').getContext('2d');
+                charts.d2Metodos = new Chart(ctxPie, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Tarjeta Club Pycca', 'Tarjetas de Crédito Aliadas', 'Transferencia/Efectivo'],
+                        datasets: [{
+                            data: [65.2, 22.4, 12.4],
+                            backgroundColor: ['#E4007B', '#002F6C', '#64748B']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9 } } } }
+                    }
+                });
+            } 
+            else if (viewId === 'dash3') {
+                // Visual 3 (Barras)
+                const ctx = document.getElementById('chartD3Subcategorias').getContext('2d');
+                charts.d3Subcategorias = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Decoración', 'Muebles de Sala', 'Organizadores', 'Baño y Cocina', 'Sábanas'],
+                        datasets: [{
+                            label: 'Ventas USD ($)',
+                            data: [350000, 290000, 180000, 140000, 110000],
+                            backgroundColor: '#002F6C',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { grid: { color: '#f1f5f9' } }, x: { grid: { display: false }, ticks: { font: { size: 9 } } } }
+                    }
+                });
+
+                // Visual 4 (Radar)
+                const ctxRadar = document.getElementById('chartD3Campanas').getContext('2d');
+                charts.d3Campanas = new Chart(ctxRadar, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Impresiones', 'Clicks Web', 'Añadir Carrito', 'Pago Completado', 'Fidelización'],
+                        datasets: [{
+                            label: 'Campaña Renueva Hogar',
+                            data: [95, 75, 52, 42, 30],
+                            borderColor: '#E4007B',
+                            backgroundColor: 'rgba(228, 0, 123, 0.1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            } 
+            else if (viewId === 'dash4') {
+                // Visual 3 (Barras CD)
+                const ctx = document.getElementById('chartD4Ocupacion').getContext('2d');
+                charts.d4Ocupacion = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['CD Guayaquil', 'CD Quito', 'CD Cuenca', 'CD Manta'],
+                        datasets: [
+                            {
+                                label: 'Capacidad de Ocupación actual (%)',
+                                data: [84, 91, 62, 45],
+                                backgroundColor: '#002F6C',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { min: 0, max: 100 } }
+                    }
+                });
+
+                // Visual 4 (Líneas Cobertura)
+                const ctxLine = document.getElementById('chartD4Cobertura').getContext('2d');
+                charts.d4Cobertura = new Chart(ctxLine, {
+                    type: 'line',
+                    data: {
+                        labels: ['Hogar', 'Decoración', 'Electro', 'Juguetes', 'Tecnología'],
+                        datasets: [{
+                            label: 'Días de Inventario Seguro',
+                            data: [45, 30, 25, 12, 18],
+                            borderColor: '#E4007B',
+                            backgroundColor: 'rgba(228, 0, 123, 0.05)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            } 
+            else if (viewId === 'dash5') {
+                // Visual 3 (Barras)
+                const ctx = document.getElementById('chartD5Sucursales').getContext('2d');
+                charts.d5Sucursales = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['San Marino', 'Mall del Sol', 'Riocentro Gye', 'Quicentro UIO', 'Mall del Río CUE'],
+                        datasets: [{
+                            label: 'Ventas Diarias (K USD)',
+                            data: [18.4, 15.4, 14.1, 12.8, 7.4],
+                            backgroundColor: '#E4007B',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Visual 4 (Líneas)
+                const ctxLine = document.getElementById('chartD5Horarios').getContext('2d');
+                charts.d5Horarios = new Chart(ctxLine, {
+                    type: 'line',
+                    data: {
+                        labels: ['10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
+                        datasets: [
+                            {
+                                label: 'Cajas Físicas Tradicionales',
+                                data: [15, 45, 30, 65, 95, 110],
+                                borderColor: '#002F6C',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'Cajas Inteligentes (Auto-Pago)',
+                                data: [8, 20, 25, 40, 55, 62],
+                                borderColor: '#8B5CF6',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        // CARGA Y ARRANQUE AUTOMÁTICO DE LA APLICACIÓN
+        window.onload = function() {
+            lucide.createIcons();
+            selectView('dash1');
+        }
+    </script>
+</body>
+</html>
